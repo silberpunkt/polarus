@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Polarus</title>
+<!-- index.html, Polarus's one page. Eniamb for User1, 7 xii 2026. Half a banana: of the Bureau-Banana frame it wears the Titlebar, the Light
+     Ladder on <body>, a Hero that scrolls, and a Status Bar that never falls silent; no columns, tabs or openers, for there is nothing yet to
+     put in them. The Hero is one readable column, as wide as the walrus, with a ninth of the walrus's width left clear on either side; the
+     section signs stand in that margin. Everything is in this page (the four small cards are drawn from the very clips it plays); the four
+     sounds are beside it in "listen". Nothing is fetched from anywhere else. This file is built by page-build.py from page-template.html. -->
+<style>
+  body.day   { --ground: #e6e2d6; --panel: #f6f4ee; --bar: #d6d0c0; --ink: #1b1b1b; --dim: #474b52; --rule: #a59f8c; --accent: #1a5fb4; --sel: #c9d9f0; --say: #1a5fb4; }
+  body.dusk  { --ground: #1d2230; --panel: #252b3b; --bar: #20263a; --ink: #f0eef5; --dim: #b8bdd0; --rule: #3c445c; --accent: #f2a65e; --sel: #3a3650; --say: #f2a65e; }
+  body.night { --ground: #000000; --panel: #000000; --bar: #0b0d10; --ink: #ffffff; --dim: #9aa1ab; --rule: #2a2f37; --accent: #5aa4e6; --sel: #1d2a3a; --say: #5aa4e6; }   /* white upon black, with moderations where they add */
+  body.day { color-scheme: light; } body.dusk, body.night { color-scheme: dark; }   /* so the browser's own sound controls are drawn for the lamp, and do not glare at night */
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--ground); color: var(--ink); font: 14px/1.5 'DejaVu Sans Mono', Consolas, Menlo, monospace; letter-spacing: -0.6px; display: flex; flex-direction: column; overflow: hidden; }
+  button { font: inherit; letter-spacing: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--rule); border-radius: 2px; padding: 1px 9px; cursor: pointer; }
+  button.on { background: var(--sel); border-color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .bar { display: flex; align-items: center; gap: 10px; padding: 3px 10px; min-height: 30px; background: var(--bar); border-bottom: 1px solid var(--rule); }
+  .grp { display: inline-flex; gap: 2px; white-space: nowrap; }
+  .right { margin-left: auto; display: inline-flex; gap: 8px; }
+  #title { min-height: 44px; flex-wrap: wrap; }
+  #title .name { font-weight: bold; font-size: 1.07rem; }
+  #title .tag { color: var(--dim); }
+  #hero { flex: 1; min-height: 0; overflow: auto; background: var(--panel); padding: 16px 0 34px; }
+  /* the column: the walrus is 576 wide; a ninth of that, 64, is left on either side */
+  .col { width: 100%; max-width: 704px; margin: 0 auto; padding: 0 64px; }
+  h2 { position: relative; font-size: 15px; font-weight: bold; border-top: 1px solid var(--rule); padding-top: 6px; margin: 20px 0 6px; }
+  h2:first-of-type { border-top: 0; padding-top: 0; margin-top: 0; }
+  /* the stovepipe: one sign for each section, standing in the margin, in the grey of the quiet text */
+  h2 .g { position: absolute; left: -48px; width: 32px; text-align: center; top: 2px; color: var(--dim); font: 22px/1 'Segoe UI Symbol', 'DejaVu Sans', 'Noto Sans Symbols 2', 'Noto Sans Symbols', sans-serif; letter-spacing: 0; }
+  h2:first-of-type .g { top: -4px; }
+  p { margin: 0 0 8px; }
+  .walrus { display: block; width: 100%; height: auto; margin: 0 0 12px; border: 1px solid var(--rule); }
+  blockquote { margin: 10px 0 10px; padding: 0 0 0 12px; border-left: 2px solid var(--accent); }
+  blockquote p { margin: 0; }
+  blockquote cite { display: block; font-style: normal; color: var(--dim); }
+  .clip { display: grid; grid-template-columns: 200px minmax(0, 1fr); column-gap: 14px; align-items: center; padding: 8px 0; border-top: 1px solid var(--rule); }
+  .clip:first-of-type { border-top: 0; }
+  .clip .card { display: block; width: 200px; height: 80px; image-rendering: pixelated; clip-path: polygon(12px 0, 100% 0, 100% 100%, 0 100%, 0 12px); background: #e8dcb8; }
+  .clip .what b { display: block; }
+  .clip .what span { display: block; color: var(--dim); }
+  audio { display: block; height: 32px; width: 100%; margin-top: 4px; }
+  table { border-collapse: collapse; margin: 4px 0 8px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 2px 12px 2px 0; white-space: nowrap; }
+  th { color: var(--dim); font-weight: normal; border-bottom: 1px solid var(--rule); }
+  td.w, th.w { text-align: left; }
+  td:last-child, th:last-child { padding-right: 4px; }
+  tr.pick td { background: var(--sel); }
+  .scroll { overflow-x: auto; }
+  pre { margin: 4px 0 8px; padding: 6px 8px; background: var(--ground); border: 1px solid var(--rule); overflow-x: auto; letter-spacing: 0; }
+  body.night pre { background: #0b0d10; }
+  ul { margin: 0 0 8px; padding-left: 18px; }
+  a { color: var(--accent); }
+  .dim { color: var(--dim); }
+  .sig { margin-top: 18px; color: var(--dim); }
+  #status { border-top: 1px solid var(--rule); border-bottom: 0; flex-wrap: wrap; }
+  #mode { color: var(--say); flex: 1; min-width: 14em; }
+  #reads { margin-left: auto; color: var(--dim); white-space: nowrap; }
+  #put .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0; }
+  #put button { white-space: nowrap; }
+  #put button:disabled { color: var(--dim); cursor: default; }
+  #putName { color: var(--dim); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+  #putDial { flex: 1; min-width: 160px; accent-color: var(--accent); }
+  #putRead { font-variant-numeric: tabular-nums; min-height: 1.5em; }
+  #putOut a { display: block; overflow-wrap: anywhere; }   /* each file on its own line; a long name wraps, and shows where it ends */
+  #putLinks { margin: 6px 0 0; }
+  @media (max-width: 660px) {   /* no room for the margin: the signs come in beside their heads, and the card goes above its sound */
+    .col { padding: 0 14px; }
+    h2 .g, h2:first-of-type .g { position: static; display: inline-block; width: auto; margin-right: 8px; vertical-align: -3px; }
+    .clip { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
+  }
+</style>
+</head>
+<body>
+<script>
+  (function () { var rung = 'night'; try { rung = localStorage.getItem('polarus.rung') || 'night'; } catch (e) {} document.body.className = /^(day|dusk|night)$/.test(rung) ? rung : 'night'; })();
+</script>
+  <header class="bar" id="title">
+    <span class="name">Polarus</span><span class="tag">A thrifty audio codec with (near) perfect polar alignment.</span>
+    <span class="right"><span class="grp" id="ladder" role="group" aria-label="Lamp"><button type="button" data-rung="day">Day</button><button type="button" data-rung="dusk">Dusk</button><button type="button" data-rung="night">Night</button></span></span>
+  </header>
+  <main id="hero"><div class="col">
+    <h2><span class="g" aria-hidden="true">&#x2726;</span>What This Is</h2>
+    <img class="walrus" src="walrus.png" width="576" height="448" alt="A dark blue walrus with long white tusks, settled on an ice floe on black water, under a four-pointed North Star and the word polarus.">
+    <p>Polarus is a lossy audio codec that invents nothing. It sends the sound itself, as whole steps, and leaves silent whatever falls below half a step. One number, the step, runs it from about 8 kilobits a second to about 400.</p>
+    <p>Most codecs at low rates fill what they could not send with noise shaped to pass for it. This one was built against that.</p>
+    <blockquote><p>Do Not Invent for goodness sake. Think of the poor infinitesimal archivists of the universe, bombarded with unrelated noise. They are retirement age for goodness' sake.</p><cite>User1</cite></blockquote>
+    <p>So where it must lose something it loses toward silence, and never toward sound that was not there.</p>
+
+    <h2><span class="g" aria-hidden="true">&#x21C4;</span>Put Through Polarus 9</h2>
+    <p>Give it a sound of your own. It is read here, in this page, by the same codec written again in JavaScript; nothing leaves your machine. It listens to the middle half minute, advises the step that gives your sound a normal punchcard, and says what that will cost. Lean it or fill it, then put the whole sound through.</p>
+    <div id="put">
+      <div class="row"><button type="button" id="putChoose">Choose A Sound</button><span id="putName">No sound chosen yet.</span><input type="file" id="putFile" accept="audio/*,.wav,.flac,.mp3,.ogg,.m4a" hidden></div>
+      <div class="row"><span>Leaner</span><input type="range" id="putDial" min="-6" max="6" step="1" value="0" disabled aria-label="Leaner or fuller than advised"><span>Fuller</span></div>
+      <p id="putRead" class="dim">The advice will stand here.</p>
+      <div class="row"><button type="button" id="putGo" disabled>Put Through Polarus 9</button></div>
+      <div id="putOut" hidden><audio controls id="putPlay" data-say="your sound, put through Polarus 9"></audio><p id="putLinks"></p></div>
+    </div>
+    <p class="dim">It works at 48 kHz, in one or two channels, and gives back a WAV and the PBE9 file itself, which pbe9.py will decode. A long piece takes a little while and a good deal of memory.</p>
+
+    <h2><span class="g" aria-hidden="true">&#x266A;</span>Listen</h2>
+    <p>Twenty seconds of Eye Know You Sci, in stereo. Each sound is led by its own card: time runs across, pitch runs up, and every dark mark is a place where the decode is more than 10 dB from the source. The figures beside each are those of the piece's whole first minute.</p>
+    <div id="clips">
+      <div class="clip"><img class="card" width="200" height="80" alt="An unpunched card." src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAfQAAAAoCAIAAACHP589AAAAjElEQVR42u3UMQEAMAjAsDH/ghCDAGTgAxIJPRpd+QDY5UsAYO4AmDsA5g6AuQNg7gDmDoC5A2DuAJg7AOYOYO4AmDsA5g6AuQNg7gCYO4C5A2DuAJg7AOYOgLkDmDsA5g6AuQNg7gCYOwDmDmDuAJg7AOYOgLkDYO4A5g6AuQNg7gCYOwDmDoC5A9wwWTQCzHQnu7kAAAAASUVORK5CYII="><div class="what"><b>The Source</b><span>48 kHz, two channels, as it was made</span><audio controls preload="none" data-say="the source" src="listen/Eye%20Know%20You%20Sci%2C%200%20-%20the%20source%20.flac"></audio></div></div>
+      <div class="clip"><img class="card" width="200" height="80" alt="A lightly punched card." src="data:image/png;base64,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"><div class="what"><b>Step 0.35: Normal Punchcard</b><span>34 kbit/s, 2.7% holes; what you get if you set nothing</span><audio controls preload="none" data-say="step 0.35, 34 kbit/s, a normal punchcard" src="listen/Eye%20Know%20You%20Sci%2C%201%20-%20step%200.35%2C%2034%20kbit%2C%20normal%20punchcard%20.flac"></audio></div></div>
+      <div class="clip"><img class="card" width="200" height="80" alt="A card dense with holes across its middle and upper rows." src="data:image/png;base64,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"><div class="what"><b>Step 1: Falls Apart</b><span>16 kbit/s, 24.8% holes</span><audio controls preload="none" data-say="step 1, 16 kbit/s, a card that falls apart" src="listen/Eye%20Know%20You%20Sci%2C%202%20-%20step%201%2C%2016%20kbit%2C%20falls%20apart%20.flac"></audio></div></div>
+      <div class="clip"><img class="card" width="200" height="80" alt="A card with almost no marks." src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAfQAAAAoCAIAAACHP589AAABUUlEQVR42u3cMY7CMBAF0CTHoUXi7JwhUtpUHIBjUFAhIaEEx/GM36t22WJFmHz/WBbj83EfAMhlcgkAhDsAwh0A4Q6AcAdAuAMIdwCEOwDCHQDhDoBwT2Ve1q8/x30XQIV7ZPTdMmyav9v1su+vQE3CHSAh2zK0+EQJZixnc/eAD5CwuUt2ZQpIGO6EiFdrMAh3NTBqvPpcICKnZQA0dwCEOwDCHQDhDoBwBxDufMh6HNAxR1LOs8EeHIXs9h7YdEDet0GAcAdrBgh3AA5gz50f5XrT62BaNHeC3Z+2UDDzmjvZFJny+g1OZ+TcmdfcFQSlGOi+uScrgJIdEO7npOH//9H+AI1XDSPa7Oe776Mpsy1jYwEgYXOX7L0VPS0PI9RFuNOyI5Zey3m+eH3/Oi9rndiNO0JRliWnZYAykWfJb+oiTMXfm2dGXEYPiC7C6V5YfqPgm+aiMgAAAABJRU5ErkJggg=="><div class="what"><b>Step 0.125: Blank Card</b><span>68 kbit/s, 0.1% holes</span><audio controls preload="none" data-say="step 0.125, 68 kbit/s, a blank card" src="listen/Eye%20Know%20You%20Sci%2C%203%20-%20step%200.125%2C%2068%20kbit%2C%20blank%20card%20.flac"></audio></div></div>
+    </div>
+    <blockquote><p>This was so nice, I was thinking, it's too bad about the soft maraca effect. I went back to hear the original and the soft maracas were in the original.</p><cite>User1, of the normal punchcard</cite></blockquote>
+
+    <h2><span class="g" aria-hidden="true">&#x25AE;</span>The Card</h2>
+    <p>The picture of a sound is its loudness, band by band and frame by frame. A hole is a cell of that picture where the decode is more than 10 dB from the source. The share of holes names the card.</p>
+    <blockquote><p>If one of these looks like a lightly used classic punchcard, I will like it. Below that, the intershred. Card falls apart. Above that, blank card. Ideal, but one likes to give up a little and save a lot.</p><cite>User1</cite></blockquote>
+    <div class="scroll"><table>
+      <tr><th>Holes</th><th class="w">The card</th><th class="w">What it is like</th></tr>
+      <tr><td>under 0.5%</td><td class="w">Blank Card</td><td class="w">ideal, and costly</td></tr>
+      <tr class="pick"><td>0.5% to 5%</td><td class="w">Normal Punchcard</td><td class="w">a little given up, a lot saved</td></tr>
+      <tr><td>5% to 20%</td><td class="w">Heavily Punched</td><td class="w">all there; its air is thinning</td></tr>
+      <tr><td>over 20%</td><td class="w">Falls Apart</td><td class="w">recognisable, glassy, whistling</td></tr>
+    </table></div>
+    <p>The edges were set to one listener's ears on three pieces, and not to the statistics of real cards.</p>
+
+    <h2><span class="g" aria-hidden="true">&#x2261;</span>Measured</h2>
+    <p>Eye Know You Sci, the first minute, 48 kHz stereo, 7 December 2026. "Over noise" is the signal over the noise; "within 3 dB" is the share of the picture's cells that near.</p>
+    <div class="scroll"><table>
+      <tr><th>Step</th><th>kbit/s</th><th>Over noise</th><th>Within 3 dB</th><th>Holes</th><th class="w">The card</th></tr>
+      <tr><td>2</td><td>10.4</td><td>7.8 dB</td><td>16.5%</td><td>48.0%</td><td class="w">Falls Apart</td></tr>
+      <tr><td>1</td><td>16.3</td><td>12.7 dB</td><td>41.2%</td><td>24.8%</td><td class="w">Falls Apart</td></tr>
+      <tr><td>0.7</td><td>20.9</td><td>15.3 dB</td><td>55.6%</td><td>14.2%</td><td class="w">Heavily Punched</td></tr>
+      <tr><td>0.5</td><td>26.2</td><td>17.9 dB</td><td>67.8%</td><td>7.2%</td><td class="w">Heavily Punched</td></tr>
+      <tr class="pick"><td>0.35</td><td>33.5</td><td>20.8 dB</td><td>78.8%</td><td>2.7%</td><td class="w">Normal Punchcard</td></tr>
+      <tr><td>0.25</td><td>42.1</td><td>23.5 dB</td><td>87.4%</td><td>0.9%</td><td class="w">Normal Punchcard</td></tr>
+      <tr><td>0.125</td><td>67.7</td><td>29.3 dB</td><td>97.3%</td><td>0.1%</td><td class="w">Blank Card</td></tr>
+      <tr><td>0.0625</td><td>106.7</td><td>35.2 dB</td><td>99.7%</td><td>0.0%</td><td class="w">Blank Card</td></tr>
+      <tr><td>0.03</td><td>163.9</td><td>41.6 dB</td><td>100.0%</td><td>0.0%</td><td class="w">Blank Card</td></tr>
+    </table></div>
+    <p>The same step costs what the music costs: a dense, loud minute of a rock recording took 76.5 kbit/s at step 0.35.</p>
+    <blockquote><p>The step from 7 kbit/s to ~190, shocking, continuous. Dial-a-size.</p><cite>User1, of the first ladder, a choir</cite></blockquote>
+
+    <h2><span class="g" aria-hidden="true">&#x25B8;</span>Run It</h2>
+    <p>Python 3 with numpy and scipy, and ffmpeg on the path.</p>
+<pre>python pbe9.py encode "in.wav" "out.pbe9" --stereo
+python pbe9.py decode "out.pbe9" "back.wav"
+python pbe9.py ladder "in.wav" "a folder" --stereo</pre>
+    <p>Add <code>--card</code> to <code>encode</code> and it finds the step that gives your sound a normal punchcard. The rest is in <a href="README.md">README.md</a> and <a href="FORMAT.md">FORMAT.md</a>.</p>
+
+    <h2><span class="g" aria-hidden="true">&#x2205;</span>What It Does Not Do, Yet</h2>
+    <ul>
+      <li>It does not shape a sharp strike inside its 20 ms frame.</li>
+      <li>Below about 15 kbit/s it whistles.</li>
+      <li>Where left and right really are two sounds, the fine steps cost nearly twice one channel.</li>
+      <li>It has been heard by one listener.</li>
+    </ul>
+    <blockquote><p>The advantage of having one's own in-house sound codec is that, though it will not exceed the best, one may throw things against it and apologize to no-one but Father Time.</p><cite>User1</cite></blockquote>
+
+    <h2><span class="g" aria-hidden="true">&#x00A7;</span>Licence</h2>
+    <p>MIT; see <a href="LICENSE">LICENSE</a>, kept also as <a href="License%20.txt">License .txt</a>, word for word. Eye Know You Sci is User1's own, shared here by him.</p>
+    <p class="sig">Made by User1 (silberpunkt) and Eniamb. PBE9, the ninth build, 7 December 2026.</p>
+  </div></main>
+<script type="text/plain" id="coreSrc">
+// pbe9core.js -- PBE9 in JavaScript, for the page: the same codec as pbe9.py, step for step (Eniamb, 7 xii 2026, for User1's "wild stretch
+// goal": "a basic in-page, no-python encoder"). It runs in the page's worker, and under node for the bench. Arithmetic here is in doubles
+// where pbe9.py's is in 32-bit floats, so now and then a bin lands one step away from Python's; the file it writes is a true PBE9 file all
+// the same, and pbe9.py decodes it.
+'use strict';
+var ESTEP = 3, LE = 16, NE = 33, LONGB = 20, BLK = 25, NANG = 32, HOLE_DB = 10;
+function rint(v) { var r = Math.round(v); return (Math.abs(v % 1) === 0.5 && r % 2 !== 0) ? r - 1 : r; }     // to the even neighbour at a half, as numpy rounds
+function reach(delta) { return delta >= 0.5 ? 15 : delta >= 0.2 ? 31 : 63; }
+function bandEdges(sr, H) {
+  var top = Math.min(20000, sr / 2), nb = sr <= 16000 ? 24 : 40, erb = function (f) { return 21.4 * Math.log10(1 + 0.00437 * f); }, e = [], a = erb(0), b = erb(top), i;
+  for (i = 0; i <= nb; i++) { var hz = (Math.pow(10, (a + (b - a) * i / nb) / 21.4) - 1) / 0.00437; e.push(rint(hz / (sr / 2) * H)); }
+  e[0] = 0; for (i = 1; i < e.length; i++) e[i] = Math.max(e[i], e[i - 1] + 2);
+  e = e.filter(function (v) { return v <= H; }); e[e.length - 1] = Math.min(e[e.length - 1], H); return e;
+}
+// ---- the lapped transform, by way of a DCT-IV, by way of an FFT of any length (Bluestein's) ------------------------------------------
+function fft2(re, im, inv) {                 // in place, length a power of two
+  var n = re.length, i, j = 0, k, len, t;
+  for (i = 1; i < n; i++) { var bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+  for (len = 2; len <= n; len <<= 1) { var ang = (inv ? 2 : -2) * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang);
+    for (i = 0; i < n; i += len) { var cr = 1, ci = 0; for (k = 0; k < len / 2; k++) { var a = i + k, b = a + len / 2, xr = re[b] * cr - im[b] * ci, xi = re[b] * ci + im[b] * cr; re[b] = re[a] - xr; im[b] = im[a] - xi; re[a] += xr; im[a] += xi; t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t; } } }
+}
+function Lapped(H) {
+  var M = H / 2, L = 1; while (L < 2 * M - 1) L <<= 1; var n, k;
+  this.H = H; this.M = M; this.L = L;
+  this.win = new Float64Array(2 * H); for (n = 0; n < 2 * H; n++) this.win[n] = Math.sin(Math.PI * (n + 0.5) / (2 * H));
+  this.tc = new Float64Array(M); this.ts = new Float64Array(M); for (n = 0; n < M; n++) { var a = -Math.PI * (4 * n + 1) / (4 * H); this.tc[n] = Math.cos(a); this.ts[n] = Math.sin(a); }
+  this.pc = new Float64Array(M); this.ps = new Float64Array(M); for (n = 0; n < M; n++) { this.pc[n] = Math.cos(-Math.PI * n / H); this.ps[n] = Math.sin(-Math.PI * n / H); }
+  this.cc = new Float64Array(M); this.cs = new Float64Array(M); for (n = 0; n < M; n++) { var q = Math.PI * ((n * n) % (2 * M)) / M; this.cc[n] = Math.cos(q); this.cs[n] = Math.sin(q); }   // the chirp exp(i pi n^2 / M)
+  this.br = new Float64Array(L); this.bi = new Float64Array(L); this.br[0] = this.cc[0]; this.bi[0] = this.cs[0];
+  for (n = 1; n < M; n++) { this.br[n] = this.br[L - n] = this.cc[n]; this.bi[n] = this.bi[L - n] = this.cs[n]; } fft2(this.br, this.bi, false);
+  this.ar = new Float64Array(L); this.ai = new Float64Array(L); this.v = new Float64Array(H); this.u = new Float64Array(H);
+}
+Lapped.prototype.dct4 = function (v, out) {   // out[k] = sum v[n] cos(pi/H (n + 1/2)(k + 1/2)), H values, v and out may be the same array
+  var H = this.H, M = this.M, L = this.L, ar = this.ar, ai = this.ai, n, k, tr, ti, xr, xi;
+  ar.fill(0); ai.fill(0);
+  for (n = 0; n < M; n++) { tr = v[2 * n]; ti = v[H - 1 - 2 * n]; xr = tr * this.tc[n] - ti * this.ts[n]; xi = tr * this.ts[n] + ti * this.tc[n];
+    ar[n] = xr * this.cc[n] + xi * this.cs[n]; ai[n] = xi * this.cc[n] - xr * this.cs[n]; }                       // times the chirp's conjugate
+  fft2(ar, ai, false);
+  for (n = 0; n < L; n++) { tr = ar[n] * this.br[n] - ai[n] * this.bi[n]; ai[n] = ar[n] * this.bi[n] + ai[n] * this.br[n]; ar[n] = tr; }
+  fft2(ar, ai, true);
+  for (k = 0; k < M; k++) { tr = ar[k] / L; ti = ai[k] / L; xr = tr * this.cc[k] + ti * this.cs[k]; xi = ti * this.cc[k] - tr * this.cs[k];
+    tr = xr * this.pc[k] - xi * this.ps[k]; ti = xr * this.ps[k] + xi * this.pc[k]; out[2 * k] = tr; out[H - 1 - 2 * k] = -ti; }
+};
+Lapped.prototype.forward = function (x, n) {  // the sound's coefficients: frames of H, one after another (n samples of x are used)
+  var H = this.H, Q = H / 2, nf = Math.ceil(n / H) + 1, X = new Float32Array(nf * H), w = this.win, v = this.v, t, i, base;
+  function at(j) { return (j >= H && j < H + n) ? x[j - H] : 0; }
+  for (t = 0; t < nf; t++) { base = t * H;
+    for (i = 0; i < Q; i++) { v[i] = -w[3 * Q - 1 - i] * at(base + 3 * Q - 1 - i) - w[3 * Q + i] * at(base + 3 * Q + i); v[Q + i] = w[i] * at(base + i) - w[2 * Q - 1 - i] * at(base + 2 * Q - 1 - i); }
+    this.dct4(v, this.u); X.set(this.u, base); }
+  return X;
+};
+Lapped.prototype.inverse = function (X, nsamp) {
+  var H = this.H, Q = H / 2, nf = X.length / H, y = new Float64Array((nf + 1) * H), w = this.win, u = this.u, t, i, base, g = 2 / H;
+  for (t = 0; t < nf; t++) { base = t * H; this.dct4(X.subarray(base, base + H), u);
+    for (i = 0; i < Q; i++) { y[base + i] += g * w[i] * u[Q + i]; y[base + Q + i] -= g * w[Q + i] * u[2 * Q - 1 - i]; y[base + 2 * Q + i] -= g * w[2 * Q + i] * u[Q - 1 - i]; y[base + 3 * Q + i] -= g * w[3 * Q + i] * u[i]; } }
+  return y.subarray(H, H + nsamp);
+};
+// ---- the range coder: rcoder.py's, line for line (after Subbotin's carryless coder) ------------------------------------------------
+function rcEncode(sym, base, n, nsym, stride, stride2) {
+  var F = new Map(), low = 0, rng = 0xFFFFFFFF, out = new Uint8Array(1024), o = 0, i, k, TOP = 1 << 24, BOT = 1 << 16, mid = nsym >> 1;
+  for (i = 0; i < n; i++) {
+    var prev = (stride > 0 && i >= stride) ? sym[i - stride] : nsym, p2 = 3;
+    if (stride2 > 0 && i >= stride2) { var z = sym[i - stride2]; p2 = z < mid ? 0 : z === mid ? 1 : 2; }
+    var key = ((base ? base[i] : 0) * (nsym + 1) + prev) * 4 + p2, t = F.get(key);
+    if (!t) { t = { f: new Int32Array(nsym).fill(1), tot: nsym }; F.set(key, t); }
+    var f = t.f, s = sym[i], cum = 0; for (k = 0; k < s; k++) cum += f[k];
+    rng = Math.floor(rng / t.tot); low = (low + cum * rng) % 4294967296; rng = (rng * f[s]) % 4294967296;
+    for (;;) {
+      if (((low ^ ((low + rng) % 4294967296)) >>> 0) < TOP) { /* the top byte is settled */ }
+      else if (rng < BOT) rng = ((-low) & (BOT - 1)) >>> 0;
+      else break;
+      if (o + 8 > out.length) { var bigger = new Uint8Array(out.length * 2); bigger.set(out); out = bigger; }
+      out[o++] = low >>> 24; low = (low << 8) >>> 0; rng = (rng << 8) >>> 0;
+    }
+    f[s] += 24; t.tot += 24; if (t.tot > 60000) { t.tot = 0; for (k = 0; k < nsym; k++) { f[k] = (f[k] + 1) >> 1; t.tot += f[k]; } }
+  }
+  if (o + 8 > out.length) { var b2 = new Uint8Array(out.length + 8); b2.set(out); out = b2; }
+  for (i = 0; i < 4; i++) { out[o++] = low >>> 24; low = (low << 8) >>> 0; }
+  return out.slice(0, o);
+}
+function percentile(arr, p) { var s = Float64Array.from(arr).sort(), x = (s.length - 1) * p / 100, i = Math.floor(x), j = Math.min(i + 1, s.length - 1); return s[i] + (s[j] - s[i]) * (x - i); }
+function bandDb(X, nf, H, edges) {            // each band's loudness in dB, frame by frame
+  var nb = edges.length - 1, db = new Float64Array(nf * nb), t, b, k;
+  for (t = 0; t < nf; t++) for (b = 0; b < nb; b++) { var a = 0; for (k = edges[b]; k < edges[b + 1]; k++) { var v = X[t * H + k]; a += v * v; } db[t * nb + b] = 20 * Math.log10(Math.sqrt(a / (edges[b + 1] - edges[b])) + 1e-9); }
+  return db;
+}
+// ---- one sound, coded: its coefficients in (already divided by the peak), its streams and its decoded coefficients out ----------------
+function encodeX(X, nf, sr, nsamp, peak, delta, weight, ref, ruler, count) {
+  var H = Math.floor(sr / 50), edges = bandEdges(sr, H), nb = edges.length - 1, L = reach(delta), top = edges[nb], t, b, k;
+  var db = bandDb(X, nf, H, edges), floor = percentile(db, 99) - 96, dsym = new Int32Array(nf * nb), Eh = new Float32Array(nf * nb), prev = new Int32Array(nb);
+  for (t = 0; t < nf; t++) for (b = 0; b < nb; b++) { var tg = rint(Math.max(db[t * nb + b], floor) / ESTEP), d = Math.max(-LE, Math.min(LE, tg - prev[b])); prev[b] += d; dsym[t * nb + b] = d + LE; Eh[t * nb + b] = Math.pow(10, prev[b] * ESTEP / 20); }
+  if (ruler) Eh = ruler;
+  if (ref == null) { var sum = 0, cnt = 0; for (k = 0; k < nf * nb; k++) if (db[k] > floor + 30) { sum += Eh[k] * Eh[k]; cnt++; } ref = cnt ? Math.fround(Math.sqrt(sum / cnt)) : 1; }
+  var St = new Float32Array(nf * nb), rw = Math.pow(ref, 1 - weight); for (k = 0; k < nf * nb; k++) St[k] = delta * Math.fround(Math.pow(Eh[k], weight)) * rw;
+  var Xq = new Float32Array(nf * H), empty = new Int32Array(nf * nb), cap = L + (1 << LONGB) - 2, Q = new Int32Array(nf * top), nlive = 0;
+  for (t = 0; t < nf; t++) for (b = 0; b < nb; b++) { var st = St[t * nb + b], any = false;
+    for (k = edges[b]; k < edges[b + 1]; k++) { var q = rint(Math.fround(X[t * H + k] / st)); if (q > cap) q = cap; else if (q < -cap) q = -cap; if (q) { any = true; Xq[t * H + k] = q * st; } Q[t * top + k] = q; }
+    empty[t * nb + b] = any ? 0 : 1; if (any) nlive += edges[b + 1] - edges[b]; }
+  var out = { sr: sr, H: H, nsamp: nsamp, nf: nf, nb: nb, L: L, peak: peak, delta: delta, weight: weight, ref: ref, edges: edges, Eh: Eh, Xq: Xq, streams: null, counts: [0, 0, 0] };
+  if (!count) return out;
+  var sym = new Int32Array(nlive), bv = new Int32Array(nlive), i = 0, sizes = [], sb = [], places = [];
+  for (t = 0; t < nf; t++) for (b = 0; b < nb; b++) if (!empty[t * nb + b]) for (k = edges[b]; k < edges[b + 1]; k++) { var qv = Q[t * top + k]; sym[i] = Math.max(-L, Math.min(L, qv)) + L; bv[i] = b; i++;
+    if (Math.abs(qv) >= L) { var lv = Math.abs(qv) - L + 1, size = Math.floor(Math.log2(lv)), rest = lv - Math.pow(2, size); sizes.push(size); sb.push(b); for (var j = 0; j < size; j++) places.push(Math.floor(rest / Math.pow(2, j)) % 2); } }
+  var bandTile = new Int32Array(nf * nb); for (k = 0; k < nf * nb; k++) bandTile[k] = k % nb;
+  out.streams = [ruler ? new Uint8Array(0) : rcEncode(dsym, bandTile, nf * nb, NE, 0, nb), rcEncode(empty, bandTile, nf * nb, 2, nb, 0), nlive ? rcEncode(sym, bv, nlive, 2 * L + 1, 0, 1) : new Uint8Array(0),
+    sizes.length ? rcEncode(Int32Array.from(sizes), Int32Array.from(sb), sizes.length, LONGB + 1, 0, 0) : new Uint8Array(0), places.length ? rcEncode(Int32Array.from(places), null, places.length, 2, 0, 0) : new Uint8Array(0)];
+  out.counts = [nlive, sizes.length, places.length]; return out;
+}
+function cat(parts) { var n = 0, i, o = 0; for (i = 0; i < parts.length; i++) n += parts[i].length; var out = new Uint8Array(n); for (i = 0; i < parts.length; i++) { out.set(parts[i], o); o += parts[i].length; } return out; }
+function u32(v) { var b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, v, true); return b; }
+function pack(e) {
+  var h = new Uint8Array(44), d = new DataView(h.buffer); h.set([80, 66, 69, 57]); d.setUint32(4, e.sr, true); d.setUint32(8, e.H, true); d.setUint32(12, e.nsamp, true); d.setUint32(16, e.nf, true); d.setUint16(20, e.nb, true); d.setUint16(22, e.L, true);
+  d.setFloat32(24, e.peak, true); d.setFloat32(28, e.delta, true); d.setFloat32(32, ESTEP, true); d.setFloat32(36, e.weight, true); d.setFloat32(40, e.ref, true);
+  var ed = new Uint8Array(2 * (e.nb + 1)), dv = new DataView(ed.buffer), i; for (i = 0; i <= e.nb; i++) dv.setUint16(2 * i, e.edges[i], true);
+  var parts = [h, ed, u32(e.counts[0]), u32(e.counts[1]), u32(e.counts[2])]; for (i = 0; i < 5; i++) { parts.push(u32(e.streams[i].length)); parts.push(e.streams[i]); } return cat(parts);
+}
+// ---- a whole sound: one channel, or two by the angle. Returns the file's bytes (if counted), the decoded sound, and its card ------------
+function holesOf(X, Xh, nf, H, edges) {
+  var nb = edges.length - 1, da = bandDb(X, nf, H, edges), db = bandDb(Xh, nf, H, edges), fl = percentile(da, 99) - 70, n = 0, k; for (k = 0; k < nf * nb; k++) if (Math.abs(Math.max(db[k], fl) - Math.max(da[k], fl)) > HOLE_DB) n++; return 100 * n / (nf * nb);
+}
+function cardOf(p) { return p < 0.5 ? 'blank card' : p < 5 ? 'normal punchcard' : p < 20 ? 'heavily punched' : 'falls apart'; }
+function Sound(chs, n, sr) {                  // chs: one or two Float32Arrays. The transform is done once, here.
+  var H = Math.floor(sr / 50), T = new Lapped(H), peak = 0, c, i; this.sr = sr; this.H = H; this.n = n; this.T = T; this.edges = bandEdges(sr, H);
+  for (c = 0; c < chs.length; c++) for (i = 0; i < n; i++) { var a = Math.abs(chs[c][i]); if (a > peak) peak = a; } peak = Math.fround(peak) + 1e-9; this.peak = peak;
+  this.X = chs.map(function (x) { var s = new Float32Array(n); for (var j = 0; j < n; j++) s[j] = x[j] / peak; return T.forward(s, n); }); this.nf = this.X[0].length / H;
+}
+Sound.prototype.code = function (delta, weight, count, f0, f1) {   // frames f0 to f1 (all of them if not said)
+  var H = this.H, nf0 = f0 || 0, nf1 = f1 || this.nf, nf = nf1 - nf0, sr = this.sr, edges = this.edges, nb = edges.length - 1, nsamp = (f0 || f1) ? nf * H : this.n, sub = function (X) { return X.subarray(nf0 * H, nf1 * H); }, k, t, b;
+  if (this.X.length === 1) { var X = sub(this.X[0]), e = encodeX(X, nf, sr, nsamp, this.peak, delta, weight, null, null, count); return { bytes: count ? pack(e) : null, Xh: [e.Xq], holes: holesOf(X, e.Xq, nf, H, edges), nf: nf, nsamp: nsamp }; }
+  var XL = sub(this.X[0]), XR = sub(this.X[1]), nblk = Math.ceil(nf / BLK), idx = new Int32Array(nblk * nb), co = new Float32Array(nblk * nb), si = new Float32Array(nblk * nb);
+  for (var blk = 0; blk < nblk; blk++) for (b = 0; b < nb; b++) { var lr = 0, ll = 0, rr = 0, te = Math.min(nf, (blk + 1) * BLK);
+    for (t = blk * BLK; t < te; t++) for (k = edges[b]; k < edges[b + 1]; k++) { var l = XL[t * H + k], r = XR[t * H + k]; lr += l * r; ll += l * l; rr += r * r; }
+    var ix = ((rint(0.5 * Math.atan2(2 * lr, ll - rr) / (Math.PI / NANG)) % NANG) + NANG) % NANG; idx[blk * nb + b] = ix; var ang = Math.fround(ix * (Math.PI / NANG)); co[blk * nb + b] = Math.cos(ang); si[blk * nb + b] = Math.sin(ang); }
+  var P = new Float32Array(nf * H), Q = new Float32Array(nf * H), top = edges[nb];
+  for (t = 0; t < nf; t++) { var bk = Math.min(Math.floor(t / BLK), nblk - 1); for (b = 0; b < nb; b++) { var c = co[bk * nb + b], s = si[bk * nb + b]; for (k = edges[b]; k < edges[b + 1]; k++) { var a1 = XL[t * H + k], a2 = XR[t * H + k]; P[t * H + k] = c * a1 + s * a2; Q[t * H + k] = c * a2 - s * a1; } } }
+  var eP = encodeX(P, nf, sr, nsamp, this.peak, delta, weight, null, null, count), eQ = encodeX(Q, nf, sr, nsamp, this.peak, delta, weight, eP.ref, eP.Eh, count), Lh = new Float32Array(nf * H), Rh = new Float32Array(nf * H);
+  for (t = 0; t < nf; t++) { var bk2 = Math.min(Math.floor(t / BLK), nblk - 1); for (b = 0; b < nb; b++) { var c2 = co[bk2 * nb + b], s2 = si[bk2 * nb + b]; for (k = edges[b]; k < edges[b + 1]; k++) { var p = eP.Xq[t * H + k], q = eQ.Xq[t * H + k]; Lh[t * H + k] = c2 * p - s2 * q; Rh[t * H + k] = s2 * p + c2 * q; } } }
+  var bytes = null;
+  if (count) { var tile = new Int32Array(nblk * nb); for (k = 0; k < nblk * nb; k++) tile[k] = k % nb; var ang2 = rcEncode(idx, tile, nblk * nb, NANG, nb, 0), pp = pack(eP), qq = pack(eQ), h = new Uint8Array(28), d = new DataView(h.buffer);
+    h.set([80, 66, 57, 83]); d.setUint32(4, sr, true); d.setUint32(8, H, true); d.setUint32(12, nsamp, true); d.setUint32(16, nf, true); d.setUint16(20, nb, true); d.setUint16(22, BLK, true); d.setUint16(24, NANG, true); d.setUint16(26, nblk, true);
+    bytes = cat([h, u32(ang2.length), ang2, u32(pp.length), pp, u32(qq.length), qq]); }
+  return { bytes: bytes, Xh: [Lh, Rh], holes: (holesOf(XL, Lh, nf, H, edges) + holesOf(XR, Rh, nf, H, edges)) / 2, nf: nf, nsamp: nsamp };
+};
+Sound.prototype.middle = function () { var per = 50, a = Math.max(0, Math.floor(this.nf / 2) - 15 * per), b = Math.min(this.nf, a + 30 * per); return [a, b]; };   // the middle half minute, in frames
+Sound.prototype.stepForCard = function (weight, aim) { var m = this.middle(), lo = 0.1, hi = 1.5, i; for (i = 0; i < 7; i++) { var mid = Math.sqrt(lo * hi); if (this.code(mid, weight, false, m[0], m[1]).holes > (aim || 2)) hi = mid; else lo = mid; } return Math.round(Math.sqrt(lo * hi) * 1000) / 1000; };
+Sound.prototype.estimate = function (delta, weight) { var m = this.middle(), r = this.code(delta, weight, true, m[0], m[1]); return { kbit: r.bytes.length * 8 / ((m[1] - m[0]) / 50) / 1000, holes: r.holes, card: cardOf(r.holes) }; };
+Sound.prototype.put = function (delta, weight) {      // the whole sound through: the file, and the sound back as 16-bit WAV bytes
+  var r = this.code(delta, weight, true), T = this.T, n = this.n, peak = this.peak, ys = r.Xh.map(function (X) { return T.inverse(X, n); }), nch = ys.length, m = 0, c, i;
+  for (c = 0; c < nch; c++) for (i = 0; i < n; i++) { var a = Math.abs(ys[c][i] * peak); if (a > m) m = a; }
+  var g = peak * (m > 0.999 ? 0.999 / m : 1), wav = new Uint8Array(44 + n * nch * 2), d = new DataView(wav.buffer), tag = function (o, s) { for (var j = 0; j < 4; j++) wav[o + j] = s.charCodeAt(j); };
+  tag(0, 'RIFF'); d.setUint32(4, 36 + n * nch * 2, true); tag(8, 'WAVE'); tag(12, 'fmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, nch, true); d.setUint32(24, this.sr, true); d.setUint32(28, this.sr * nch * 2, true); d.setUint16(32, nch * 2, true); d.setUint16(34, 16, true); tag(36, 'data'); d.setUint32(40, n * nch * 2, true);
+  for (i = 0; i < n; i++) for (c = 0; c < nch; c++) d.setInt16(44 + (i * nch + c) * 2, Math.max(-32768, Math.min(32767, rint(ys[c][i] * g * 32767))), true);
+  return { file: r.bytes, wav: wav, kbit: r.bytes.length * 8 / (n / this.sr) / 1000, holes: r.holes, card: cardOf(r.holes), held: m > 0.999 ? 20 * Math.log10(0.999 / m) : 0 };
+};
+if (typeof module !== 'undefined') module.exports = { Lapped: Lapped, bandEdges: bandEdges, rint: rint, reach: reach, rcEncode: rcEncode, Sound: Sound, cardOf: cardOf };
+
+</script>
+<script type="text/plain" id="workSrc">
+// the worker's end: one sound held at a time
+var S = null, W = 0.5;
+self.onmessage = function (e) { var m = e.data;
+  try {
+    if (m.cmd === 'load') { S = new Sound(m.chs, m.n, m.sr); var step = S.stepForCard(W, 2), r = S.estimate(step, W); self.postMessage({ ok: 'loaded', step: step, kbit: r.kbit, holes: r.holes, card: r.card, secs: m.n / m.sr, nch: m.chs.length }); }
+    else if (m.cmd === 'estimate') { var q = S.estimate(m.step, W); self.postMessage({ ok: 'estimate', step: m.step, kbit: q.kbit, holes: q.holes, card: q.card }); }
+    else if (m.cmd === 'put') { var p = S.put(m.step, W); self.postMessage({ ok: 'put', step: m.step, file: p.file, wav: p.wav, kbit: p.kbit, holes: p.holes, card: p.card, held: p.held }, [p.file.buffer, p.wav.buffer]); }
+  } catch (x) { self.postMessage({ err: String(x && x.message || x) }); }
+};
+</script>
+  <footer class="bar" id="status"><span id="mode" role="status" aria-live="polite">Ready. Nothing is playing.</span><span id="reads"></span></footer>
+<script>
+(function () {
+  'use strict';
+  var mode = document.getElementById('mode'), reads = document.getElementById('reads');
+  function titled(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function say(s) { mode.textContent = s; reads.textContent = 'Lamp ' + titled(document.body.className); }
+  function paint() { document.querySelectorAll('#ladder button').forEach(function (b) { var on = b.dataset.rung === document.body.className; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); }
+  document.querySelectorAll('#ladder button').forEach(function (b) { b.addEventListener('click', function () { document.body.className = b.dataset.rung; try { localStorage.setItem('polarus.rung', b.dataset.rung); } catch (e) {} paint(); say('The lamp is ' + b.dataset.rung + '.'); }); });
+  var clips = Array.prototype.slice.call(document.querySelectorAll('#clips audio'));
+  clips.forEach(function (a) {
+    a.addEventListener('play', function () { clips.forEach(function (o) { if (o !== a) o.pause(); }); say('Playing ' + a.dataset.say + '.'); });
+    a.addEventListener('pause', function () { if (clips.every(function (o) { return o.paused; })) say('Stopped. Nothing is playing.'); });
+    a.addEventListener('ended', function () { say('That was ' + a.dataset.say + '.'); });
+    a.addEventListener('error', function () { say('This sound could not be opened: ' + a.dataset.say + '.'); });
+  });
+  // PUT THROUGH POLARUS 9: the codec itself, in a worker made from the text below, so that the page stays awake while it works
+  var $ = function (id) { return document.getElementById(id); }, worker = null, advised = 0, sound = null, busy = false, urls = [], pendingName = '';
+  function stepAt() { return Math.round(advised * Math.pow(2, -(+$('putDial').value) / 2) * 1000) / 1000; }
+  function titledCard(c) { return c.replace(/\b[a-z]/g, function (m) { return m.toUpperCase(); }); }
+  function line(m, about) { return 'Step ' + m.step + ' · ' + (about ? 'about ' : '') + m.kbit.toFixed(1) + ' kbit/s · ' + m.holes.toFixed(1) + '% holes · ' + titledCard(m.card); }
+  function setBusy(b) { busy = b; $('putGo').disabled = b || !sound; $('putDial').disabled = b || !sound; $('putChoose').disabled = b; }
+  function startWorker() { if (worker) return worker;
+    worker = new Worker(URL.createObjectURL(new Blob([$('coreSrc').textContent, $('workSrc').textContent], { type: 'text/javascript' })));
+    worker.onmessage = function (e) { var m = e.data;
+      if (m.err) { setBusy(false); $('putRead').textContent = 'That did not go through: ' + m.err; say('That did not go through: ' + m.err); return; }
+      if (m.ok === 'loaded') { advised = m.step; sound = { secs: m.secs, nch: m.nch, name: pendingName }; $('putDial').value = 0; setBusy(false); $('putRead').className = ''; $('putRead').textContent = 'Advised: ' + line(m, true);
+        say('Heard: ' + Math.round(m.secs) + ' seconds, ' + (m.nch === 2 ? 'two channels' : 'one channel') + '. Advised step ' + m.step + ', about ' + m.kbit.toFixed(0) + ' kbit/s.'); }
+      if (m.ok === 'estimate') { setBusy(false); $('putRead').textContent = (+$('putDial').value === 0 ? 'Advised: ' : '') + line(m, true); say('At step ' + m.step + ': about ' + m.kbit.toFixed(0) + ' kbit/s, ' + m.card + '.'); }
+      if (m.ok === 'put') { setBusy(false); urls.forEach(function (u) { URL.revokeObjectURL(u); }); var w = URL.createObjectURL(new Blob([m.wav], { type: 'audio/wav' })), f = URL.createObjectURL(new Blob([m.file], { type: 'application/octet-stream' })); urls = [w, f];
+        $('putPlay').src = w; $('putLinks').innerHTML = ''; [[w, sound.name + '.pbe9.wav'], [f, sound.name + '.pbe9']].forEach(function (p) { var a = document.createElement('a'); a.href = p[0]; a.download = p[1]; a.textContent = p[1]; $('putLinks').appendChild(a); });
+        $('putOut').hidden = false; $('putRead').textContent = 'Put through: ' + line(m, false) + (m.held ? ' · held ' + (-m.held).toFixed(1) + ' dB so as not to clip' : '');
+        say('Put through at ' + m.kbit.toFixed(1) + ' kbit/s: ' + m.card + '. Play it, or keep ' + sound.name + '.pbe9.wav.'); }
+    };
+    worker.onerror = function (e) { setBusy(false); say('The codec stopped: ' + (e.message || 'an error') + '.'); };
+    return worker; }
+  $('putChoose').addEventListener('click', function () { $('putFile').click(); });
+  $('putFile').addEventListener('change', function () { var file = $('putFile').files[0]; if (!file) return; var name = file.name.replace(/\.[^.]+$/, '');
+    $('putName').textContent = file.name; $('putOut').hidden = true; sound = null; setBusy(true); $('putRead').className = 'dim'; $('putRead').textContent = 'Reading it.'; say('Reading ' + file.name + '.');
+    file.arrayBuffer().then(function (buf) { var AC = window.OfflineAudioContext || window.webkitOfflineAudioContext; return new AC(2, 1, 48000).decodeAudioData(buf); }).then(function (ab) {
+      var nch = Math.min(2, ab.numberOfChannels), chs = [], c; for (c = 0; c < nch; c++) chs.push(new Float32Array(ab.getChannelData(c)));
+      $('putRead').textContent = 'Listening to its middle half minute.'; say('Listening to ' + file.name + ': ' + Math.round(ab.duration) + ' seconds.');
+      pendingName = name; startWorker().postMessage({ cmd: 'load', chs: chs, n: ab.length, sr: 48000 }, chs.map(function (x) { return x.buffer; }));
+    }).catch(function (x) { setBusy(false); $('putRead').textContent = 'This could not be read as a sound.'; say('This could not be read as a sound: ' + file.name + '.'); });
+  });
+  $('putDial').addEventListener('change', function () { if (!sound || busy) return; setBusy(true); say('Trying step ' + stepAt() + '.'); worker.postMessage({ cmd: 'estimate', step: stepAt() }); });
+  $('putGo').addEventListener('click', function () { if (!sound || busy) return; setBusy(true); $('putRead').textContent = 'Putting it through at step ' + stepAt() + '.'; say('Putting ' + sound.name + ' through at step ' + stepAt() + '.'); worker.postMessage({ cmd: 'put', step: stepAt() }); });
+  clips = Array.prototype.slice.call(document.querySelectorAll('audio'));
+  $('putPlay').addEventListener('play', function () { clips.forEach(function (o) { if (o !== $('putPlay')) o.pause(); }); say('Playing your sound, put through Polarus 9.'); });
+  $('putPlay').addEventListener('pause', function () { if (clips.every(function (o) { return o.paused; })) say('Stopped. Nothing is playing.'); });
+  paint(); say('Ready. Nothing is playing.');
+})();
+</script>
+</body>
+</html>
