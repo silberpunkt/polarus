@@ -345,7 +345,8 @@ self.onmessage = function (e) { var m = e.data;
     a.addEventListener('play', function () { clips.forEach(function (o) { if (o !== a) o.pause(); }); say('Playing ' + a.dataset.say + '.'); });
     a.addEventListener('pause', function () { if (clips.every(function (o) { return o.paused; })) say('Stopped. Nothing is playing.'); });
     a.addEventListener('ended', function () { say('That was ' + a.dataset.say + '.'); });
-    a.addEventListener('error', function () { say('This sound could not be opened: ' + a.dataset.say + '.'); });
+    // a sound that cannot be fetched or read (2, 4) could not be opened; one that was opened and then failed (3: the decoder, or nowhere to play) could not be played
+    a.addEventListener('error', function () { var c = a.error ? a.error.code : 0; say((c === 3 ? 'This sound could not be played here: ' : 'This sound could not be opened: ') + a.dataset.say + '.'); });
   });
   // PUT THROUGH POLARUS 9: the codec itself, in a worker made from the text below, so that the page stays awake while it works
   var $ = function (id) { return document.getElementById(id); }, worker = null, advised = 0, sound = null, busy = false, urls = [], pendingName = '';

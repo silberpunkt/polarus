@@ -14,7 +14,7 @@ This is PBE9, the ninth build ("polar band energy"). It is, in User1's words, "t
 
 ## The one dial, and the card
 
-Open `index.html` to listen, and to put a sound of your own through: the page carries the whole encoder, written again in JavaScript, and needs no Python. It advises a step for your sound, says what it will cost, and gives back a WAV and the PBE9 file. Nothing leaves the page.
+Open it on the web at [silberpunkt.github.io/polarus](https://silberpunkt.github.io/polarus/), or open `index.html`, to listen, and to put a sound of your own through: the page carries the whole encoder, written again in JavaScript, and needs no Python. It advises a step for your sound, says what it will cost, and gives back a WAV and the PBE9 file. Nothing leaves the page.
 
 With no settings, `encode` gives what this house calls the **normal punchcard**.
 
